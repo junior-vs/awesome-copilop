@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-05
 estimatedReadingTime: '10 minutes'
 tags:
   - configuration
@@ -541,6 +541,8 @@ With the sidebar open, you can see all running and backgrounded sessions in a sp
 
 **Windows 11 taskbar status**: On Windows 11, running Copilot CLI sessions appear in the taskbar with live hover status cards, so you can check on a background session's progress without switching back to its terminal window.
 
+**Automatic terminal session resume**: Terminals that support the **Program Resume Protocol (OSC 7577)** can automatically reopen the last local Copilot CLI session when a new terminal window starts. No flag or manual `--resume` required — if the terminal announces that a previous session should be restored, Copilot CLI picks it up automatically.
+
 The `/rewind` command opens a timeline picker that lets you roll back the conversation to any earlier point in history. You can also trigger it by pressing **double-Esc**:
 
 ```
@@ -646,6 +648,8 @@ The `/share html` command exports the current session — including conversation
 ```
 
 The exported file contains everything needed to view the session without a network connection and can be shared with teammates or stored for later reference. This complements `/share` (which shares via URL) for cases where an offline or attached format is preferred.
+
+**Concise transcript and timeline views**: The interactive transcript uses a **concise view by default** — each run of tool calls folds into one row for a compact, readable timeline. Use **Ctrl+O** to cycle through collapsed, grouped, and detailed views. You can also set a preferred expansion level permanently with `/settings timelineExpansion`. The expandable rows support keyboard navigation (arrow keys to collapse/expand) and pressing **Ctrl+X → R** switches focus between the timeline and the full chronological transcript.
 
 The `/chronicle` command opens an interactive timeline of everything the agent has done in the current session. It shows file changes, tool calls, and conversation turns in chronological order, letting you review the full arc of the session at a glance:
 
@@ -839,6 +843,20 @@ These flags apply only to the current invocation — your persisted sandbox pref
 
 **Sandbox network isolation**: On macOS and Linux, sandboxed commands cannot reach services running on your own machine, including a server the sandboxed command itself starts on `127.0.0.1`. This means test suites that bind a local port will fail inside the sandbox. Turn on **Allow local network** in `/sandbox` to restore access to localhost. On Linux, sandboxing also requires `slirp4netns`, `nsenter`, `iptables`, `ip6tables`, `iptables-restore`, and `ip6tables-restore` on `PATH` — install these if sandboxed commands start failing to launch. Additionally, Linux sandboxes restrict network egress to the configured HTTP(S) proxy when one is set; this proxy mode requires `slirp4netns`, `util-linux` 2.35+, `iptables`, and `/dev/net/tun` access.
 
+**Custom CA certificates for sandboxed commands**: If your organization uses a TLS-intercepting proxy, sandboxed shell commands may fail with certificate verification errors because they don't trust your proxy's certificate authority. Add the `sandbox.userPolicy.network.extraCaCertificates` setting (in user or managed settings) to trust one or more custom CA certificate files for sandboxed commands:
+
+```json
+{
+  "sandbox": {
+    "userPolicy": {
+      "network": {
+        "extraCaCertificates": ["/path/to/corporate-ca.pem"]
+      }
+    }
+  }
+}
+```
+
 The `--attachment` flag (available in prompt mode, `-p`) lets you attach files — images or native documents — to the initial prompt in non-interactive mode:
 
 **Browser-based OAuth login**: `copilot login` defaults to the browser (web) flow on local interactive terminals. A browser tab opens, you authenticate with GitHub, and the CLI is authorized without typing a device code. On remote or headless terminals (SSH sessions, CI), device code remains the default. You can force a specific flow with `--web-flow` or `--device-code`, or choose interactively with the `/login` command:
@@ -871,6 +889,12 @@ copilot --config-dir ~/.my-copilot-config
 ```
 
 Set `COPILOT_HOME` in your shell profile to use a custom config directory across all sessions. This is especially useful when running multiple Copilot configurations for different projects or teams.
+
+The `COPILOT_ALLOW_PROCESS_SPAWN` environment variable controls whether the CLI's runtime may launch child processes (shell commands, local LSP/MCP servers, hooks, extensions). Set it to `0` to prevent all child process spawning — useful in locked-down environments where you want to run Copilot CLI without it executing external programs:
+
+```bash
+COPILOT_ALLOW_PROCESS_SPAWN=0 copilot
+```
 
 ### Shell Completion
 
@@ -968,6 +992,7 @@ This section collects settings and behaviors that **changed or were renamed** in
 - **Ctrl+D no longer queues messages.** It now uses its default terminal behavior; use **Ctrl+Q** or **Ctrl+Enter** to queue a message instead.
 - **The CLI's command-line parser was rewritten** (moving off Commander to a Rust-based grammar). As a result, some error and help wording changed, `copilot login --host` now works correctly, and `--max-autopilot-continues` no longer accepts scientific notation as a value.
 - **Model availability changes over time.** The model picker periodically retires older models; if a model you previously pinned in a custom agent or config disappears from `/model`, switch to a current model or a [family alias](#model-picker) instead.
+- **The classic interactive transcript option was removed.** Previously, a setting (`CONCISE_TRANSCRIPT=false` or via `/settings`) allowed opting back into the classic full-verbosity transcript. That option no longer exists — the CLI now always uses the concise transcript with collapsible tool-call rows. Use **Ctrl+O** to cycle expansion levels or set `timelineExpansion` in `/settings` to adjust the default view.
 
 ## Common Questions
 

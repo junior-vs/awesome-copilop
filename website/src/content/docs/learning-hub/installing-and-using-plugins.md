@@ -3,7 +3,7 @@ title: 'Installing and Using Plugins'
 description: 'Learn how to find, install, and manage plugins that extend GitHub Copilot CLI with reusable agents, skills, hooks, and integrations.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-05
 relatedArticles:
   - ./building-custom-agents.md
   - ./creating-effective-skills.md
@@ -264,6 +264,17 @@ copilot plugin install "ghapp://air/install?..."
 ```
 
 Plugins from trusted repositories install and update automatically before chat runs, and Team-assigned plugins can come from Team-defined GitHub marketplaces. The built-in browser plugin is now named `browser-use`; existing preferences keep working.
+
+### Installing from HTTPS ZIP Archives
+
+Marketplace plugins can also be installed directly from HTTPS ZIP archives. Optionally provide a SHA-256 checksum for verification:
+
+```bash
+copilot plugin install "https://example.com/my-plugin.zip"
+copilot plugin install "https://example.com/my-plugin.zip" --sha256 "abc123..."
+```
+
+This is useful for distributing plugins via private hosting (such as an internal artifact server) without publishing to a marketplace. The optional SHA-256 verification ensures the downloaded archive matches the expected content before installation.
 
 ### Loading Plugins from a Local Directory
 
