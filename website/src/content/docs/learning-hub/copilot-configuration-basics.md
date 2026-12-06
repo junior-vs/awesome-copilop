@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-06
 estimatedReadingTime: '10 minutes'
 tags:
   - configuration
@@ -431,6 +431,9 @@ CLI settings use **camelCase** naming. Key settings added in recent releases:
 | `stayInAutopilot` | Keep the CLI in autopilot mode after an autopilot task completes, instead of returning to interactive mode |
 | `defaultMode` | Startup mode for new interactive sessions (e.g., `interactive`, `autopilot`, `plan`) |
 | `defaultPermissionMode` | Default approval behaviour for new interactive sessions, independent from `defaultMode` |
+| `timelineExpansion` | Default transcript view in the timeline; accepted values are `collapsed`, `grouped`, and `detailed` — use Ctrl+O inside a session to cycle through them |
+| `transparentBackground` | Preserve your terminal's background color and transparency when the GitHub theme is active |
+| `customAgents.defaultLocalOnly` | When enabled, remote organization and enterprise agents are not offered in new ACP sessions — only local agents from the repository or personal directories are shown |
 
 > **Note**: Older snake_case names (e.g., `include_gitignored`, `auto_updates_channel`) are still accepted for backward compatibility, but camelCase is now the preferred format.
 

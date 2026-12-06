@@ -3,7 +3,7 @@ title: 'Installing and Using Plugins'
 description: 'Learn how to find, install, and manage plugins that extend GitHub Copilot CLI with reusable agents, skills, hooks, and integrations.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-06
 relatedArticles:
   - ./building-custom-agents.md
   - ./creating-effective-skills.md
@@ -213,6 +213,15 @@ Or from an interactive session:
 /plugin install database-data-management@awesome-copilot
 ```
 
+You can also install a plugin directly from an **HTTPS ZIP archive**, with optional SHA-256 checksum verification for supply-chain safety:
+
+```bash
+copilot plugin install https://example.com/my-plugin-1.2.0.zip
+copilot plugin install https://example.com/my-plugin-1.2.0.zip --sha256 e3b0c44298fc1c149...
+```
+
+The `--sha256` flag compares the downloaded archive's hash against the provided value and aborts installation if they don't match — useful for pinning a specific build in CI or when installing from a third-party host.
+
 > **Deprecation notice**: Installing plugins directly from a GitHub repository URL, raw URL, or local file path (e.g., `copilot plugin install github/awesome-copilot`) is deprecated and will be removed in a future release. Use marketplace-based installation instead.
 
 ### From VS Code
@@ -274,6 +283,14 @@ copilot --plugin-dir /path/to/my-plugin
 ```
 
 Plugins loaded this way appear in `/plugin list` under a separate **External Plugins** section, clearly distinguished from marketplace-installed plugins. This is useful for testing local plugins in development or loading private plugins that aren't published to any marketplace.
+
+For advanced extension development, the `--extension-preload` flag loads one or more trusted Node.js modules into the CLI process before extensions start. This is a developer-facing option for injecting custom runtime behavior into the extensions layer:
+
+```bash
+copilot --extension-preload /path/to/module.js --extension-preload /path/to/other.js
+```
+
+The flag is repeatable — pass it multiple times to preload several modules. Use this only for trusted code you control; preloaded modules run with full CLI permissions.
 
 ### Where Plugins Are Stored
 
