@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-07
 estimatedReadingTime: '10 minutes'
 tags:
   - configuration
@@ -612,11 +612,11 @@ The `/every` command (also available as `/loop`) schedules a recurring prompt to
 /loop 30s Check if the build is done
 /after 2h /compact                        # compact the session after 2 hours
 /every 1d /chronicle standup              # daily standup report via /chronicle
+/after tomorrow morning /compact          # natural-language time expression
+/every weekday at 9am Check standup tasks
 ```
 
-The interval can be specified in seconds (`s`), minutes (`m`), or hours (`h`), and both commands can invoke other slash commands as their payload. To see and manage all your scheduled prompts, use `/every` with no argument — it opens the schedule manager. To cancel a running schedule, use `/every stop` or **Ctrl+C**.
-
-> **Experimental**: `/every`, `/loop`, and `/after` are part of the experimental feature set. They appear in the `/experimental` slash command list — enable experimental features if they are not already visible in your current session.
+The interval can be specified in seconds (`s`), minutes (`m`), or hours (`h`). These commands also accept **natural-language time expressions** — phrases like `tomorrow morning`, `weekday at 9am`, or `in 30 minutes` — which Auto resolves automatically. Both commands can invoke other slash commands as their payload. To see and manage all your scheduled prompts, use `/every` with no argument — it opens the schedule manager. To cancel a running schedule, use `/every stop` or **Ctrl+C**.
 
 > **Note**: Scheduled prompts run in the background of the current session and use your active model. They share the session context window, so very frequent scheduling with long responses may consume context rapidly. Use `/compact` if context usage becomes a concern.
 
