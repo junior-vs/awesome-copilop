@@ -3,7 +3,7 @@ title: 'Creating Effective Skills'
 description: 'Master the art of writing reusable, shareable skill folders that deliver consistent results across your team.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-12
+lastUpdated: 2026-12-08
 estimatedReadingTime: '9 minutes'
 tags:
   - skills
@@ -270,6 +270,16 @@ Use this skill when:
 - **Name descriptively**: Use clear, action-oriented names: `generate-tests`, not `helper`
 - **Keep assets lean**: Bundled files should be under 5 MB each
 - **Test thoroughly**: Verify skills work with different inputs and codebases
+
+### Skill Prompt Budget
+
+Copilot CLI trims skill content when it would exceed the prompt budget, and warns you when skill information is shortened or omitted. If you see this warning, you can raise the budget by setting the `SKILL_CHAR_BUDGET` environment variable before starting Copilot CLI:
+
+```bash
+SKILL_CHAR_BUDGET=50000 copilot
+```
+
+The default budget is intentionally conservative to avoid bloating the context window. Raise it only if important skill content is being cut — a larger budget increases token usage for every session. Consider whether trimming your skill's instructions is a better alternative.
 
 ### Writing Style Guidelines
 

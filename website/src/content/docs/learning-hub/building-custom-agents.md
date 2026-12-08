@@ -3,7 +3,7 @@ title: 'Building Custom Agents'
 description: 'Learn how to create specialized GitHub Copilot agents with custom personas, tool integrations, and domain expertise.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-08
 estimatedReadingTime: '10 minutes'
 tags:
   - agents
@@ -109,6 +109,19 @@ tools: ['codebase', 'terminal', 'github']
 | `edit` | Modify files in the workspace |
 
 For MCP server tools, reference them by server name (e.g., `postgres`, `docker`). See [Understanding MCP Servers](../understanding-mcp-servers/) for details.
+
+By default, agents can use any tool that is available in the current session. Use the `tools` array to **explicitly opt in** to only the tools the agent needs — this narrows its surface area and prevents the agent from reaching for tools that aren't appropriate for its task. An agent that declares `tools: ['codebase', 'github']` will not be able to run terminal commands, even if the user's global settings allow them:
+
+```yaml
+---
+name: 'Read-Only Code Reviewer'
+description: 'Reviews code and suggests improvements without making any changes'
+model: Claude Sonnet 4
+tools: ['codebase', 'github']
+---
+```
+
+This is especially useful for agents that should never modify files or run commands — explicit tool exposure acts as a guardrail that the instructions alone cannot enforce.
 
 ### Agent Instructions
 

@@ -3,7 +3,7 @@ title: 'Installing and Using Plugins'
 description: 'Learn how to find, install, and manage plugins that extend GitHub Copilot CLI with reusable agents, skills, hooks, and integrations.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-08
 relatedArticles:
   - ./building-custom-agents.md
   - ./creating-effective-skills.md
@@ -214,6 +214,20 @@ Or from an interactive session:
 ```
 
 > **Deprecation notice**: Installing plugins directly from a GitHub repository URL, raw URL, or local file path (e.g., `copilot plugin install github/awesome-copilot`) is deprecated and will be removed in a future release. Use marketplace-based installation instead.
+
+### From an HTTPS ZIP Archive
+
+Marketplace plugins can also be installed from HTTPS ZIP archives, with optional SHA-256 checksum verification for security:
+
+```bash
+# Install from a ZIP archive
+copilot plugin install https://example.com/my-plugin.zip
+
+# Install with SHA-256 verification (recommended for production use)
+copilot plugin install https://example.com/my-plugin.zip --sha256 <expected-hash>
+```
+
+This is useful for distributing internal plugins without publishing them to a public marketplace — host the ZIP archive on your internal artifact server and share the URL with your team. When you supply a `--sha256` checksum, Copilot CLI verifies the archive matches before installing it, protecting against tampered or corrupted downloads.
 
 ### From VS Code
 
