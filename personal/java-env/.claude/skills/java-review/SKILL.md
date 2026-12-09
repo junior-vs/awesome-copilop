@@ -1,54 +1,49 @@
 ---
 name: java-review
-description: Reviews Java code changes (diffs, pull requests, a file or class) against the project's rules and reports findings by severity with file, rule and fix. Use when asked to review, audit or check Java code before merge.
+description: Use when asked to review, audit or improve existing Java code: pull request or diff review, code smells, refactoring opportunities, modernization to Java 21, test gaps. Reports ranked findings with evidence and trade-offs; changes no code until the user picks what to apply.
 ---
 
-# Java Code Review
+# Java Review and Improvement
 
-Review the diff, not the whole file. Report only what a linter, the compiler or CI does not already catch. Order comments by severity and give the file, the rule and one concrete fix.
+Read-only by default. Report what is wrong or improvable, why, and what it costs to fix; apply changes only after the user chooses.
+
+## Pick the mode
+
+| Request | Mode | Output |
+| --- | --- | --- |
+| A diff, branch or pull request ("review this PR") | **Review** | Gate: findings by severity and a verdict |
+| A file, class, package or module ("how can I improve this?") | **Improve** | Ranked improvement report |
+
+When the request is ambiguous, use Improve.
+
+## Rules
+
+- Ground each finding in evidence: a `file:line`, a measured metric, or a tool result. Mark estimated numbers with `~`.
+- Report only what a linter, the compiler or CI does not already catch.
+- Report the 7 findings with the best impact for the effort; say how many more were left out.
+- Explain each finding with its principle and its trade-off, so the reader learns the reason.
+- List what you considered and decided to leave alone, so the code does not churn for style.
+- Follow project conventions found in the code over these rules, and say so.
 
 ## Procedure
-1. Get the change: `git diff` against the base branch, or the files the user names.
-2. Read the touched classes and their tests; note the project's build tool, assertion library and logging component.
-3. Walk the checklist below top-down; stop listing a category after the most relevant findings.
-4. Run the unit tests of the touched module when they are cheap, and mention the result.
-5. Write the comments in the format at the end.
 
-## Blocking (request changes)
-- Secrets, tokens or personal data in code, tests or logs.
-- SQL or JPQL built by string concatenation; unvalidated input reaching persistence or the filesystem.
-- Money as `double`/`float`; time read from `Instant.now()` inside rules.
-- Domain code importing infrastructure (repository, `Clock`, web framework, JPA entity).
-- Business rules mixed with I/O in one method; rules that mutate their arguments.
-- A `catch` that logs at `ERROR` and rethrows; swallowed exceptions; `null` returned as an error signal.
-- `@Transactional` on a controller or a domain function.
-- New dependency or edited applied migration without a stated reason.
-- Changed behavior with no test that fails without the change; bug fix without a regression test.
+1. **Scope.** Identify the code under review and its tests; confirm the build tool and framework.
+2. **Evidence.** Run what is cheap and available: unit tests of the module, the project's static analysis (Sonar report, SpotBugs, ArchUnit tests), coverage report, and the scripts `.claude/skills/java-coding/scripts/check-domain-imports.sh` and `check-file-size.sh`. Count nesting for the touched methods (`.claude/skills/java-coding/references/complexity-scoring.md`).
+3. **Analyze** with `references/checklist.md` (Review: severity checklist; Improve: the six lenses).
+4. **Write the report** in the format of `references/report-format.md`; `references/example-report.md` shows a filled one.
+5. **Offer the next step:** in Review, the verdict; in Improve, a menu of finding IDs to apply.
 
-## Important (fix before merge)
-- Method with Cognitive Complexity above 15, file above 200 lines, or logic added to a method already near its limit.
-- Branching on variants with `if / else if` where a `sealed` type + `switch` fits; `default` on a `switch` over a sealed type.
-- Mutable state shared across calls; setters on new classes; `Optional` in fields or parameters.
-- Abstraction with a single use (interface, generic type, hook, flag): apply YAGNI.
-- Duplicated business rule in two places: one named function.
-- Class mixing unrelated responsibilities; behavior placed away from the data it uses.
-- External call without `INFO` entries before and after; non-parameterized log messages.
-- Public API returning mutable collections or implementation types (`ArrayList`).
-- Java 21 misuse: preview features without `--enable-preview` in the build; virtual threads pooled, or blocking calls inside `synchronized` (use `ReentrantLock`); casts where pattern `instanceof` or a record pattern fits.
+## Applying findings (only after the user picks IDs)
 
-## Tests
-- Assertions that check nothing (`assertNotNull` alone, `assertTrue(a == b)`, no assertion).
-- Tests tied to implementation: private methods, call order, `verifyNoMoreInteractions` without a reason, verified queries.
-- Mocks of records, DTOs, entities, collections or the class under test; more than three mocks in one test.
-- `Thread.sleep`, `Instant.now()`, unseeded random data, shared mutable state, `@Disabled` without an issue.
-- Conditionals or loops inside test methods; one test covering several unrelated behaviors.
-- Missing boundary cases for new comparisons; missing test per branch of a new `switch`.
+1. Load the `java-coding` skill and follow its workflow.
+2. When the code has no test that pins its current behavior, write characterization tests first and run them green.
+3. Apply one finding at a time as a small, reviewable step; use `references/refactoring-playbook.md` for the recipe and `.claude/skills/java-coding/examples/` for the target shape.
+4. Run the module's tests after each step; stop and report when one fails.
+5. Report before and after for each finding: metric, tests run, behavior unchanged.
 
-## Suggestions (mention briefly)
-- Names that hide intent (`Manager`, `Helper`, `Data`); magic numbers; comments that restate the code.
-- A lambda longer than a few lines that deserves a named method.
-- Long parameter lists that belong in a `record`.
+## Files
 
-## Comment format
-`[blocking|important|suggestion] File:line — rule violated. Fix: <one concrete change>.`
-Close with one line: approve, approve with suggestions, or request changes, plus the count per severity.
+- `references/checklist.md`: severity checklist (Review) and six lenses (Improve).
+- `references/report-format.md`: output formats for both modes.
+- `references/example-report.md`: a filled Improve report.
+- `references/refactoring-playbook.md`: symptom → move → trade-off → test first.
