@@ -3,7 +3,7 @@ title: 'Understanding MCP Servers'
 description: 'Learn how Model Context Protocol servers extend GitHub Copilot with access to external tools, databases, and APIs.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-09
 estimatedReadingTime: '8 minutes'
 tags:
   - mcp
@@ -123,6 +123,34 @@ This guided flow is the recommended way to add new MCP servers, especially for s
 **type** (remote servers): The transport type for remote MCP servers (`http` or `sse`). This field can now be omitted — the CLI defaults to `http` when no type is specified, simplifying remote server configuration.
 
 **deferTools** *(optional)*: When set to `false`, the server's tools are always available even when tool search is enabled. By default, tool search can hide rarely-used MCP tools to reduce context noise; setting `deferTools: false` on a server prevents its tools from being deferred, keeping them permanently in the tool list.
+
+**workspaceIndependent** *(optional)*: When set to `true`, the server's tools are made available faster across workspaces because the CLI does not wait for workspace-specific setup before loading them. Use this for servers whose tools work the same regardless of which repository or directory is open — for example, a general-purpose database inspector or a utility server that doesn't depend on project-specific config:
+
+```json
+{
+  "servers": {
+    "my-db-inspector": {
+      "command": "npx",
+      "args": ["-y", "my-db-inspector-mcp"],
+      "workspaceIndependent": true
+    }
+  }
+}
+```
+
+**oauthScopes** *(optional, remote servers)*: Specify OAuth scopes for remote MCP servers without also supplying an `oauthClientId`. This simplifies configuration for servers that use a predefined client registration and only need scope customization:
+
+```json
+{
+  "servers": {
+    "my-remote-api": {
+      "type": "http",
+      "url": "https://api.example.com/mcp",
+      "oauthScopes": ["read:data", "write:data"]
+    }
+  }
+}
+```
 
 ### Allowing MCP Server Instructions
 

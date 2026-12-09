@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-09
 estimatedReadingTime: '10 minutes'
 tags:
   - configuration
@@ -281,6 +281,14 @@ copilot --dynamic-retrieval skills=off
 ```
 
 This setting persists across sessions once saved to your config.
+
+**Skill prompt budget**: When you have many skills installed, Copilot CLI may shorten or omit skill information to stay within prompt size limits. You'll see a warning when this happens. Set the `SKILL_CHAR_BUDGET` environment variable to adjust the character limit reserved for skill metadata in the prompt:
+
+```bash
+SKILL_CHAR_BUDGET=50000 copilot
+```
+
+Increase this value if skills are being omitted, or decrease it to leave more room for conversation context. The default varies by model context size.
 
 **When to use**: For repetitive tasks your team performs regularly, like generating tests, creating documentation, or refactoring patterns.
 
