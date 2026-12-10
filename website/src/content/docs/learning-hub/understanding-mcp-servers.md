@@ -3,7 +3,7 @@ title: 'Understanding MCP Servers'
 description: 'Learn how Model Context Protocol servers extend GitHub Copilot with access to external tools, databases, and APIs.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-10
 estimatedReadingTime: '8 minutes'
 tags:
   - mcp
@@ -123,6 +123,21 @@ This guided flow is the recommended way to add new MCP servers, especially for s
 **type** (remote servers): The transport type for remote MCP servers (`http` or `sse`). This field can now be omitted — the CLI defaults to `http` when no type is specified, simplifying remote server configuration.
 
 **deferTools** *(optional)*: When set to `false`, the server's tools are always available even when tool search is enabled. By default, tool search can hide rarely-used MCP tools to reduce context noise; setting `deferTools: false` on a server prevents its tools from being deferred, keeping them permanently in the tool list.
+
+**workspaceIndependent** *(optional)*: When set to `true`, the server's tools become available faster because Copilot CLI does not wait for workspace-specific initialization before making them usable. This is especially valuable for servers whose capabilities do not change between workspaces — for example, a database server or a utility server that works the same regardless of which repository you have open. Set `workspaceIndependent: true` in your MCP config entry to opt in:
+
+```json
+{
+  "servers": {
+    "postgres": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres"],
+      "env": { "DATABASE_URL": "${input:databaseUrl}" },
+      "workspaceIndependent": true
+    }
+  }
+}
+```
 
 ### Allowing MCP Server Instructions
 
