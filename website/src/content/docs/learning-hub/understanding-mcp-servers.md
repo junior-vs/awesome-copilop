@@ -3,7 +3,7 @@ title: 'Understanding MCP Servers'
 description: 'Learn how Model Context Protocol servers extend GitHub Copilot with access to external tools, databases, and APIs.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-11
 estimatedReadingTime: '8 minutes'
 tags:
   - mcp
@@ -123,6 +123,18 @@ This guided flow is the recommended way to add new MCP servers, especially for s
 **type** (remote servers): The transport type for remote MCP servers (`http` or `sse`). This field can now be omitted — the CLI defaults to `http` when no type is specified, simplifying remote server configuration.
 
 **deferTools** *(optional)*: When set to `false`, the server's tools are always available even when tool search is enabled. By default, tool search can hide rarely-used MCP tools to reduce context noise; setting `deferTools: false` on a server prevents its tools from being deferred, keeping them permanently in the tool list.
+
+**workspaceIndependent** *(optional)*: When set to `true`, tools from this local MCP server become available faster across workspaces. By default, local servers are workspace-scoped and reload when you change directories. Servers whose tools don't depend on the current workspace (such as general utilities or organization-wide tools) can set `workspaceIndependent: true` to stay connected without restarting on `/cd`:
+
+```json
+{
+  "my-utility-server": {
+    "command": "npx",
+    "args": ["-y", "@my-org/utility-mcp-server"],
+    "workspaceIndependent": true
+  }
+}
+```
 
 ### Allowing MCP Server Instructions
 
@@ -311,6 +323,8 @@ For example, a PostgreSQL server that can't connect because `DATABASE_URL` is no
 /mcp show              # list all servers and their status
 /mcp show postgres     # inspect a specific server
 ```
+
+**Viewing Connector documentation**: In `/config mcp`, press **`i`** on a Connector to view its documentation and upstream MCP endpoints. This is useful for discovering what tools and resources a Connector exposes before connecting it to your session.
 
 **Viewing attached servers with `/mcp list`**: Use `/mcp list` to see which MCP servers are currently attached to your session and their status. Unlike `/mcp show` (which shows all configured servers), `/mcp list` focuses on what's active right now and can run **while the agent is working** — useful for checking server status mid-turn without interrupting the agent:
 

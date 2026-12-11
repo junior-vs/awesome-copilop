@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-11
 estimatedReadingTime: '10 minutes'
 tags:
   - configuration
@@ -681,7 +681,13 @@ Use `/diagnose` when a session is behaving unexpectedly — it inspects session 
 
 **Inline image rendering**: The CLI can display images inline in the terminal when your terminal supports it. If an MCP tool, agent, or attachment returns an image, it is rendered directly in the conversation timeline rather than shown as a file path or URL. This works in terminals with image protocol support (such as iTerm2, Kitty, Wezterm, and tmux with appropriate configuration).
 
-**Voice dictation**: Press **Ctrl+Space** to toggle voice dictation on or off, letting you speak a prompt instead of typing it.
+**Voice dictation**: Press **Ctrl+Space** to toggle voice dictation on or off, letting you speak a prompt instead of typing it. Voice dictation also works when Copilot asks you a free-text question mid-session. If automatic language detection picks the wrong language, set `voice.language` in `/settings` to tell voice dictation which language to expect:
+
+```json
+{
+  "voice.language": "fr-FR"
+}
+```
 
 The `/ask` command lets you ask a quick question without affecting your conversation history. The current session context is preserved, so you can use it for one-off lookups without derailing an ongoing task. Responses are rendered as full markdown, including tables and formatted links:
 
@@ -943,6 +949,21 @@ Run `/config` to open a dedicated sidebar configuration screen inside the CLI, g
 
 `/sandbox` supports per-host network allow/deny rules that layer on top of your configured upstream proxy, instead of replacing it. This lets you permit or block specific hosts for sandboxed commands without reconfiguring your whole proxy setup — useful when a sandboxed build or test needs to reach one extra domain (like a package registry mirror) while keeping the rest of your network policy intact. Host rules accept IPv4/IPv6 CIDR ranges (for example, a private subnet), and filesystem deny rules accept glob patterns. A **Sandbox extensions** setting runs extension processes inside the sandbox too, and on Windows `sandbox.userPolicy.filesystem.enumeratePaths` in `settings.json` grants enumerate-only access to directories. Windows sandboxes allow package queries by default; set `sandbox.userPolicy.capabilities` to `[]` to opt out. On macOS, `sandbox.userPolicy.seatbelt.extraMachLookups` permits specific Mach service lookups without enabling Keychain access, and `/sandbox policy` shows which GitHub account sandboxed `gh` commands use. If your network uses a TLS-intercepting proxy, set `sandbox.userPolicy.network.extraCaCertificates` in user or managed settings so sandboxed commands trust your custom CA certificates. `/sandbox policy` also warns about grants that point to broken symlinks, which can prevent sandboxed commands from starting.
 
+**Per-OS sandbox filesystem rules**: Use `sandbox.userPolicy.filesystem.platforms` in `settings.json` to set different filesystem rules for Windows, Linux, and macOS independently. Use `/sandbox` → Filesystem to view and edit rules per operating system without changing rules for other targets. This is useful when the same config file is shared across machines with different OS environments:
+
+```json
+{
+  "sandbox.userPolicy.filesystem.platforms": {
+    "linux": {
+      "allow": ["/home/user/.local/share/myapp"]
+    },
+    "windows": {
+      "allow": ["C:\\Users\\user\\AppData\\Roaming\\myapp"]
+    }
+  }
+}
+```
+
 Set `showTimelineTimestamps` in `/settings` to show start times, end times, and elapsed durations on timeline items.
 
 ### Sandbox Session Control
@@ -959,6 +980,18 @@ When a plugin and a standalone MCP server connect to the same endpoint, the CLI 
 
 Assisted Permissions are available without enabling experimental mode. In Assisted permission mode, the `assistedApprovalInstructions` setting lets you supply your own guidance to the permission judge, so confirmation decisions reflect your team's norms (for example, which commands are always safe to run). In plan mode, Assisted Permissions asks before actions such as creating a Git branch or installing packages, rather than approving them before you approve the plan. In autopilot, you can ask in a later chat message to retry an automatically denied action once; the retry still goes through permission review.
 
+### Listing Sessions Without the Interactive CLI
+
+Use `copilot sessions list` to list your local or remote sessions from the command line, without opening the interactive CLI. This is useful in scripts or CI pipelines that need to look up a session ID before resuming or sharing it:
+
+```bash
+copilot sessions list              # list local sessions
+copilot sessions list --remote     # list remote sessions
+copilot sessions list --json       # machine-readable JSON output
+```
+
+Combine with `--resume <id>` to pass a session ID directly to a non-interactive run.
+
 ### Transcript Views and Session Resume
 
 The CLI shows a **concise transcript** by default, folding each run of tool calls into one row. Press `Ctrl+O` to step through collapsed, grouped, and detailed views, or set `timelineExpansion` in `/settings` to pick one permanently. Tool calls that are waiting for approval are shown as such, and sub-agent or tool calls interrupted with `Ctrl+C` appear as cancelled rather than failed. Press `Up` to recall prompts you submitted and then canceled before they were sent.
@@ -968,6 +1001,13 @@ Terminals that support the Program Resume Protocol (OSC 7577) automatically resu
 ### Blocking Child Process Launches
 
 Set `COPILOT_ALLOW_PROCESS_SPAWN=0` before starting the CLI to prevent its runtime from launching child processes, including shell commands and Git. Use it for locked-down environments where the CLI should only read and edit. Command hooks can locate scripts next to their hook file through `COPILOT_HOOK_DIR`, even when the global `env` setting defines that variable.
+
+Set `COPILOT_BLIND_MODEL_LABEL` to display a custom label instead of "Model hidden" when running Copilot CLI with `--blind`. This is useful for enterprise deployments where you want users to see a team-specific label (such as a model tier name) while keeping the actual model name confidential:
+
+```bash
+export COPILOT_BLIND_MODEL_LABEL="Enterprise Standard"
+copilot --blind
+```
 
 ### Shared Code Search Indexing
 
