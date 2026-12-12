@@ -3,7 +3,7 @@ title: 'Understanding MCP Servers'
 description: 'Learn how Model Context Protocol servers extend GitHub Copilot with access to external tools, databases, and APIs.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-12
 estimatedReadingTime: '8 minutes'
 tags:
   - mcp
@@ -123,6 +123,8 @@ This guided flow is the recommended way to add new MCP servers, especially for s
 **type** (remote servers): The transport type for remote MCP servers (`http` or `sse`). This field can now be omitted — the CLI defaults to `http` when no type is specified, simplifying remote server configuration.
 
 **deferTools** *(optional)*: When set to `false`, the server's tools are always available even when tool search is enabled. By default, tool search can hide rarely-used MCP tools to reduce context noise; setting `deferTools: false` on a server prevents its tools from being deferred, keeping them permanently in the tool list.
+
+**workspaceIndependent** *(optional)*: When set to `true`, tools from this local MCP server are made available faster across workspaces, without waiting for the workspace-specific configuration load. This is useful for servers whose tools are not specific to a single project (such as general-purpose utilities), and want to be ready immediately when any session starts.
 
 ### Allowing MCP Server Instructions
 
@@ -339,6 +341,7 @@ You can also open the `/mcp` manager while the agent is working to toggle server
 - **Version control carefully**: Commit `.mcp.json` or `.vscode/mcp.json` for shared server configurations, but use `.gitignore` for any files containing credentials.
 - **Test server connectivity**: Verify MCP servers start correctly before relying on them in agent workflows. Use `/mcp show` to check status and read stderr output in any failure warnings.
 - **Use the MCP allowlist (experimental)**: In high-security environments, the `MCP_ALLOWLIST` feature flag lets you validate MCP servers against a configured registry, blocking unrecognized servers from loading. MCP servers that are blocked by the allowlist policy are **hidden from `/mcp show`** to avoid confusion — only permitted servers appear in that view. This is an experimental feature for enterprise environments requiring strict control over which MCP servers are permitted.
+- **MCP secrets isolation**: Your stored MCP secrets (tokens, credentials) are only accessible to user-configured servers. MCP servers loaded from repository plugins or project agents cannot access your stored MCP secrets, limiting the blast radius if a project-scoped server is compromised or malicious.
 
 ### Organization Policy for Third-Party MCP Servers
 

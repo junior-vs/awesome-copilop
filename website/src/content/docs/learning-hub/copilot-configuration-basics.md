@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-12
 estimatedReadingTime: '10 minutes'
 tags:
   - configuration
@@ -527,6 +527,14 @@ The `/session delete` command removes sessions you no longer need:
 
 You can also press **x** on a highlighted session in the session picker (`--resume`) to delete it directly from the list.
 
+**`copilot sessions list`**: List local or remote sessions without opening the interactive CLI. This non-interactive command is useful for scripts and CI pipelines that need to enumerate sessions programmatically:
+
+```bash
+copilot sessions list              # list local sessions
+copilot sessions list --remote     # list remote sessions
+copilot sessions list --json       # output as JSON for scripting
+```
+
 In the session picker, press **`s`** to cycle the sort order: relevance, last used, created, or name. The picker also shows the branch name and idle/in-use status for each session.
 
 **Sessions Sidebar and Tab**: The Sessions Sidebar is a persistent panel for managing multiple concurrent sessions — switch between them, spawn new ones, and see their status at a glance, all without leaving your current session. It is available by default alongside a dedicated **Sessions tab**. Enable or customize it in `/settings`:
@@ -681,7 +689,7 @@ Use `/diagnose` when a session is behaving unexpectedly — it inspects session 
 
 **Inline image rendering**: The CLI can display images inline in the terminal when your terminal supports it. If an MCP tool, agent, or attachment returns an image, it is rendered directly in the conversation timeline rather than shown as a file path or URL. This works in terminals with image protocol support (such as iTerm2, Kitty, Wezterm, and tmux with appropriate configuration).
 
-**Voice dictation**: Press **Ctrl+Space** to toggle voice dictation on or off, letting you speak a prompt instead of typing it.
+**Voice dictation**: Press **Ctrl+Space** to toggle voice dictation on or off, letting you speak a prompt instead of typing it. Set `voice.language` in your settings to tell voice dictation which language to expect (for example `"en-US"` or `"fr-FR"`); otherwise it defaults to automatic language detection.
 
 The `/ask` command lets you ask a quick question without affecting your conversation history. The current session context is preserved, so you can use it for one-off lookups without derailing an ongoing task. Responses are rendered as full markdown, including tables and formatted links:
 

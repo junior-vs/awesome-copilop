@@ -3,7 +3,7 @@ title: 'Creating Effective Skills'
 description: 'Master the art of writing reusable, shareable skill folders that deliver consistent results across your team.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-12
+lastUpdated: 2026-12-12
 estimatedReadingTime: '9 minutes'
 tags:
   - skills
@@ -270,6 +270,7 @@ Use this skill when:
 - **Name descriptively**: Use clear, action-oriented names: `generate-tests`, not `helper`
 - **Keep assets lean**: Bundled files should be under 5 MB each
 - **Test thoroughly**: Verify skills work with different inputs and codebases
+- **Watch for budget warnings**: Copilot CLI warns when skill information is shortened or omitted because it exceeds the prompt budget. If you see this warning, adjust the limit by setting the `SKILL_CHAR_BUDGET` environment variable to a higher value.
 
 ### Writing Style Guidelines
 
