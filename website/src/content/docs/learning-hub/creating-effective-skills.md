@@ -384,6 +384,14 @@ copilot skill remove my-skill           # remove an installed skill by name
 
 You can also run `/skill` (or the existing `/skills`) inside an interactive session to see what's loaded. The `copilot skill` subcommand is the recommended way to install skills that aren't packaged inside a plugin.
 
+If the CLI warns that skill information is being shortened or omitted because it exceeds the prompt budget, set the `SKILL_CHAR_BUDGET` environment variable to increase the limit:
+
+```bash
+SKILL_CHAR_BUDGET=50000 copilot   # allow up to 50 000 characters of skill content
+```
+
+This is useful when you have many large skills and find that some are being truncated before the agent can use them.
+
 > **Breaking change (v1.0.84+)**: `copilot skill add --project` replaces the retired `copilot plugins install --skill --scope project` syntax; the `--scope` spelling is no longer accepted.
 
 **Q: How are skills different from prompts?**
