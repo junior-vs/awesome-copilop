@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-15
 estimatedReadingTime: '10 minutes'
 tags:
   - configuration
@@ -469,6 +469,8 @@ The model picker opens in a **full-screen view** with inline reasoning effort ad
 
 When you leave plan mode, the CLI automatically reverts to your session model. This pairing works well with repository model pinning — you can enforce a high-quality model for implementation while allowing a lighter model during exploration and planning.
 
+**Organization model preference**: Organizations can configure new CLI sessions to prefer your personal saved model over the organization's default. When this policy is active, new sessions start with whichever model you have saved rather than the organization's configured default — useful when you have a preferred model that differs from the organization-wide setting.
+
 ### CLI Session Commands
 
 The `/settings` command opens an interactive dialog to browse and edit all user settings in one place. Use it to discover available settings, toggle options, and update values without manually editing your config file:
@@ -526,6 +528,16 @@ The `/session delete` command removes sessions you no longer need:
 ```
 
 You can also press **x** on a highlighted session in the session picker (`--resume`) to delete it directly from the list.
+
+The `copilot sessions list` subcommand lists local or remote sessions without opening the interactive CLI:
+
+```bash
+copilot sessions list              # list local sessions
+copilot sessions list --remote     # list remote/cloud sessions
+copilot sessions list --json       # output as JSON for scripts
+```
+
+This is useful in scripts that need to find a session ID to resume, or for tooling that inspects session state without launching an interactive session.
 
 In the session picker, press **`s`** to cycle the sort order: relevance, last used, created, or name. The picker also shows the branch name and idle/in-use status for each session.
 
@@ -681,7 +693,7 @@ Use `/diagnose` when a session is behaving unexpectedly — it inspects session 
 
 **Inline image rendering**: The CLI can display images inline in the terminal when your terminal supports it. If an MCP tool, agent, or attachment returns an image, it is rendered directly in the conversation timeline rather than shown as a file path or URL. This works in terminals with image protocol support (such as iTerm2, Kitty, Wezterm, and tmux with appropriate configuration).
 
-**Voice dictation**: Press **Ctrl+Space** to toggle voice dictation on or off, letting you speak a prompt instead of typing it.
+**Voice dictation**: Press **Ctrl+Space** to toggle voice dictation on or off, letting you speak a prompt instead of typing it. Voice dictation can also answer free-text prompts when Copilot asks a question mid-session, not just for initial prompts. Set `voice.language` in your CLI settings to specify which language voice dictation should expect — for example, `"voice.language": "en-US"` — instead of relying on automatic detection. This is useful if automatic detection picks the wrong language or you switch between languages.
 
 The `/ask` command lets you ask a quick question without affecting your conversation history. The current session context is preserved, so you can use it for one-off lookups without derailing an ongoing task. Responses are rendered as full markdown, including tables and formatted links:
 
@@ -838,6 +850,8 @@ These flags apply only to the current invocation — your persisted sandbox pref
 **`worktreeBaseRef` setting**: Controls whether `/worktree`, `/worktree new`, and the `--worktree` startup flag create the new worktree from `HEAD` or from the remote default branch. All three default to `HEAD`. Set this in `/settings` if you want worktrees to branch from the remote default instead.
 
 **Sandbox network isolation**: On macOS and Linux, sandboxed commands cannot reach services running on your own machine, including a server the sandboxed command itself starts on `127.0.0.1`. This means test suites that bind a local port will fail inside the sandbox. Turn on **Allow local network** in `/sandbox` to restore access to localhost. On Linux, sandboxing also requires `slirp4netns`, `nsenter`, `iptables`, `ip6tables`, `iptables-restore`, and `ip6tables-restore` on `PATH` — install these if sandboxed commands start failing to launch. Additionally, Linux sandboxes restrict network egress to the configured HTTP(S) proxy when one is set; this proxy mode requires `slirp4netns`, `util-linux` 2.35+, `iptables`, and `/dev/net/tun` access.
+
+**Per-OS sandbox filesystem rules**: Set `sandbox.userPolicy.filesystem.platforms` in your CLI settings to define sandbox filesystem rules separately for Windows, Linux, and macOS. This lets you configure different access grants per operating system without one platform's rules affecting another — for example, allowing a macOS-specific Homebrew path only on macOS while keeping Linux and Windows rules separate. Use the `/sandbox` dialog to view and edit per-OS rules interactively without changing rules for other targets.
 
 The `--attachment` flag (available in prompt mode, `-p`) lets you attach files — images or native documents — to the initial prompt in non-interactive mode:
 

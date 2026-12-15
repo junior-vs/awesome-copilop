@@ -3,7 +3,7 @@ title: 'Understanding MCP Servers'
 description: 'Learn how Model Context Protocol servers extend GitHub Copilot with access to external tools, databases, and APIs.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-15
 estimatedReadingTime: '8 minutes'
 tags:
   - mcp
@@ -111,6 +111,8 @@ You can also install a specific server by name directly:
 ```
 
 This guided flow is the recommended way to add new MCP servers, especially for servers that require multiple configuration values.
+
+**Viewing Connector documentation**: In the `/config mcp` view, press **`i`** on any Connector to view its documentation and upstream MCP endpoints when available. This lets you explore a server's capabilities and configuration notes directly from the CLI without leaving your session.
 
 ### Configuration Fields
 
