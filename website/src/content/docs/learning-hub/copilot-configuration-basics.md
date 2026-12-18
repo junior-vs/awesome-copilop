@@ -207,6 +207,17 @@ In addition to repository-level skills, GitHub Copilot CLI supports **personal s
 
 The `~/.agents/skills/` path aligns with the VS Code GitHub Copilot for Azure extension's default skill discovery path, while `~/.copilot/skills/` matches the Copilot CLI configuration directory. Both are supported for personal skills.
 
+### Workspace-Level `.copilot/` Configuration
+
+In addition to `.github/`, GitHub Copilot CLI also discovers configuration from a `.copilot/` folder directly in a trusted workspace root. This provides an alternative location for workspace-specific configuration that doesn't require a `.github/` directory:
+
+| File | What it configures |
+|------|--------------------|
+| `.copilot/skills/` | Skills directory, same as `.github/skills/` |
+| `.copilot/mcp-config.json` | MCP server configuration, same format as `.mcp.json` |
+
+This is useful for projects where `.github/` is reserved for GitHub Actions workflows and you prefer to keep Copilot configuration separate, or for workspaces that aren't Git repositories.
+
 ### Pinning Model and Effort via `.github/copilot/settings.json`
 
 A **trusted repository** can pin the model, reasoning effort level, and context tier for all sessions working in that repository by adding a `.github/copilot/settings.json` file. This is a team governance feature that ensures everyone uses a consistent model configuration without relying on individual user settings:
@@ -458,6 +469,20 @@ The model picker opens in a **full-screen view** with inline reasoning effort ad
 **Model family aliases**: Instead of typing a full model name, you can use short family aliases in the model setting: `opus`, `sonnet`, `haiku` (Anthropic), and `gpt`, `gemini` (Google/OpenAI). The CLI resolves the alias to the latest available model in that family. This is especially useful in scripts or configuration files where you want to track the best model in a family without hardcoding a version string. Current models include **Claude Opus 5** and **Claude Fable 5.1** (Anthropic), **Grok 4.5** and **Grok 4.6** (xAI, with `xhigh` reasoning effort support), **Gemini 3.7 Flash** (Google), and **GPT-6 Astra** (OpenAI). The model picker also periodically retires older models no longer worth recommending, so don't be surprised if a model you previously pinned disappears from the list — check [Compatibility and Migration Notes](#compatibility-and-migration-notes) if that happens.
 
 **Model fallback lists**: Custom agents can set `model` to a list of several models instead of a single name. Copilot tries each one in order until it finds one available to your account — useful when your preferred model is temporarily rate-limited or not enrolled. Pair this with `model-policy: required` to keep the agent restricted to that list even if you try to switch models mid-session. See [Building Custom Agents](../building-custom-agents/) for the frontmatter syntax.
+
+**Reasoning summaries**: For models that support extended reasoning, you can control how reasoning traces are surfaced using the `reasoningSummary` setting. Set it in `/config` or pass it at startup with `--reasoning-summary`. Accepted values are `automatic` (default), `concise`, `detailed`, and `none`. Use `concise` to show brief reasoning steps without full traces, `detailed` for the complete reasoning trace, and `none` to suppress all reasoning summaries:
+
+```bash
+copilot --reasoning-summary concise
+```
+
+Or set it persistently in `/config`:
+
+```json
+{
+  "reasoningSummary": "concise"
+}
+```
 
 **Plan mode model**: When using plan mode (which blocks file mutations and keeps changes in a planning phase), you can assign a *separate* model specifically for planning — different from your regular session model. This lets you use a fast, cost-effective model for plan drafting while keeping a more capable model on standby for the implementation phase:
 

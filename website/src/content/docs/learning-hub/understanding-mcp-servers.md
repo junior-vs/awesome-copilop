@@ -338,6 +338,7 @@ You can also open the `/mcp` manager while the agent is working to toggle server
 - **Document your servers**: Add comments or a README explaining which MCP servers your project uses and why.
 - **Version control carefully**: Commit `.mcp.json` or `.vscode/mcp.json` for shared server configurations, but use `.gitignore` for any files containing credentials.
 - **Test server connectivity**: Verify MCP servers start correctly before relying on them in agent workflows. Use `/mcp show` to check status and read stderr output in any failure warnings.
+- **User-configured servers keep access to your secrets**: MCP servers that you configure directly (via `/mcp add` or your user config) can access your stored MCP secrets. Servers that arrive via repository plugins or project agents are isolated — they cannot access your stored user-level MCP secrets. This isolation prevents a malicious or misconfigured repository plugin from exfiltrating credentials you've configured for other servers.
 - **Use the MCP allowlist (experimental)**: In high-security environments, the `MCP_ALLOWLIST` feature flag lets you validate MCP servers against a configured registry, blocking unrecognized servers from loading. MCP servers that are blocked by the allowlist policy are **hidden from `/mcp show`** to avoid confusion — only permitted servers appear in that view. This is an experimental feature for enterprise environments requiring strict control over which MCP servers are permitted.
 
 ### Organization Policy for Third-Party MCP Servers
