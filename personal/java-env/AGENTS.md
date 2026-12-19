@@ -3,9 +3,10 @@
 > Fill the `<...>` placeholders and delete what does not apply. Read by Claude Code (via `CLAUDE.md`), GitHub Copilot and Antigravity.
 
 ## Stack
-- Java 21 (`--release 21`, no preview features), `<Spring Boot 3.2 or later>`, build with `<Maven | Gradle>`.
+- Java 21 (`--release 21`, no preview features); modules compiled with Java 25 are listed here: `<modules or none>`.
+- Framework: `<Quarkus | Spring Boot | Spring Batch>`, build with `<Maven | Gradle>`.
 - Tests: JUnit 5, Mockito 5, `<AssertJ | JUnit assertions>`, Testcontainers for adapters.
-- Packages: `<root.package>` with `domain` (pure rules), `application` (use cases), `infrastructure` (adapters, JPA), `web` (controllers).
+- Packages: `<root.package>` with `domain` (pure rules), `application` (use cases), `infrastructure` (adapters, persistence), `web` (resources/controllers).
 
 ## Commands (non-interactive only)
 | Task | Maven | Gradle |
@@ -15,31 +16,21 @@
 | Format | `mvn -B spotless:apply` | `./gradlew spotlessApply` |
 
 - Run the unit tests of the touched module before declaring a task done; run the full build before a pull request.
-- Leave long-running processes (`spring-boot:run`, `bootRun`) to the user.
+- Leave long-running processes (`quarkus:dev`, `spring-boot:run`, `bootRun`) to the user.
 
 ## Boundaries
-- Leave `.env*`, `application-*.yml` with credentials, `.git/` and generated sources untouched.
-- Ask before adding a dependency, deleting a file or editing an applied database migration (Flyway/Liquibase: add a new one).
+- Leave `.env*`, configuration files with credentials, `.git/` and generated sources untouched.
+- Ask before adding a dependency, deleting a file or editing an applied database migration (add a new one).
 - Keep changes surgical: touch only what the task needs; format with the project formatter.
-- Project conventions found in the code override the rules below; say so when they differ.
+- Project conventions found in the code override the skill's rules; say so when they differ.
 
-## Complexity limits (measured by Sonar `java:S3776` and CI)
-- Cognitive Complexity: 15 per method. Lines: 200 per file. ICP (CDD, 1 point per `if`/`else`/ternary/`switch`/loop/`try-catch` and per distinct project class referenced): 15 per file in a new project.
-- Refactor first when a change would push a method or file over its limit: guard clauses, named predicates, `sealed` + `switch`, extract a class by responsibility (private methods do not lower ICP).
-- Keep a cohesive file over the limit when splitting hurts readability, and state the reason in one line.
+## Non-negotiable rules
+- Domain code imports no infrastructure; business rules are pure `static` functions that do not mutate their arguments.
+- Expected business errors return `Result`; exceptions are for unexpected failures.
+- Every behavior change has a test that fails without the change.
+- Money is `BigDecimal`; time arrives as `Instant` or `Clock`; secrets stay out of code and logs; queries use bind parameters.
+- Cognitive Complexity stays at 15 per method and 200 lines per file.
 
-## Logging
-- Use SLF4J parameterized messages: `log.info("order paid orderId={}", id)`; include an identifying field in every entry.
-- `INFO` before and after external calls, `INFO` after state changes, `ERROR` for handled errors; pure domain functions stay silent.
-- Mask secrets and personal data; log an exception where it is handled, or rethrow it without logging, never both.
-
-## Conventions
-- Validate input at the boundary (`jakarta.validation`); build queries with parameters; read secrets from configuration.
-- Represent money as `BigDecimal` or a `Money` record; map exceptions to HTTP in one `@RestControllerAdvice`; place `@Transactional` on application services.
-- Prefer `record` over Lombok `@Data`; use Lombok only where the project already does.
-
-## Rules and skills
-- Design: `.claude/rules/java-design.md`
-- Functional core, Java 21 features and layers: `.claude/rules/java-functional.md`
-- Tests and doubles: `.claude/rules/java-test.md`
-- Review: skill `java-review` (`.claude/skills/java-review/SKILL.md`)
+## Skills
+- When writing, changing, testing or debugging Java code, load the `java-coding` skill first (`/java-coding`): `.claude/skills/java-coding/`.
+- To review a diff or pull request, audit a file, class or package, or get improvement suggestions, use the `java-review` skill (`/java-review`): `.claude/skills/java-review/`. It reports findings and changes nothing until you choose what to apply.
