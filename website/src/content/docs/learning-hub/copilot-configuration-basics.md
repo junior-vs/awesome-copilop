@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-19
 estimatedReadingTime: '10 minutes'
 tags:
   - configuration
@@ -195,6 +195,20 @@ When you work inside `packages/api/`, Copilot loads configuration from `packages
 ### Personal Skills Directory
 
 In addition to repository-level skills, GitHub Copilot CLI supports **personal skills directories** at `~/.copilot/skills/` and `~/.agents/skills/`. Skills you place in either location are discovered automatically across all your projects, making them ideal for personal workflows and reusable utilities that are not project-specific.
+
+Trusted workspaces also support a **project-local `.copilot/` directory** at the repository root. Place skills in `.copilot/skills/` and MCP server configuration in `.copilot/mcp-config.json` to override or supplement the standard `.github/skills/` and `.mcp.json` paths. These files are only loaded after folder trust is confirmed:
+
+```
+my-repo/
+├── .copilot/
+│   ├── skills/
+│   │   └── my-skill/
+│   │       └── SKILL.md     ← loaded for this repo (trusted workspaces)
+│   └── mcp-config.json      ← project MCP servers (trusted workspaces)
+└── .github/
+    └── skills/
+        └── shared-skill/    ← also loaded
+```
 
 ```
 ~/.agents/
@@ -681,7 +695,7 @@ Use `/diagnose` when a session is behaving unexpectedly — it inspects session 
 
 **Inline image rendering**: The CLI can display images inline in the terminal when your terminal supports it. If an MCP tool, agent, or attachment returns an image, it is rendered directly in the conversation timeline rather than shown as a file path or URL. This works in terminals with image protocol support (such as iTerm2, Kitty, Wezterm, and tmux with appropriate configuration).
 
-**Voice dictation**: Press **Ctrl+Space** to toggle voice dictation on or off, letting you speak a prompt instead of typing it.
+**Voice dictation**: Press **Ctrl+Space** to toggle voice dictation on or off, letting you speak a prompt instead of typing it. Set `voice.language` in your settings to tell voice dictation which language to expect instead of relying on automatic detection (for example, `"voice.language": "fr-FR"` for French).
 
 The `/ask` command lets you ask a quick question without affecting your conversation history. The current session context is preserved, so you can use it for one-off lookups without derailing an ongoing task. Responses are rendered as full markdown, including tables and formatted links:
 
@@ -786,6 +800,13 @@ gh copilot --effort high "Refactor the authentication module"
 ```
 
 Accepted values are `low`, `medium`, and `high`. You can also set a default via the `effortLevel` config setting.
+
+Use the `reasoningSummary` setting to control how reasoning summaries appear in responses. Accepted values are `auto` (default), `concise`, `detailed`, and `none`. Set it in your config or with `/settings`:
+
+- `auto` — Copilot decides whether to show a reasoning summary based on the query complexity
+- `concise` — always show a brief reasoning summary
+- `detailed` — always show a detailed reasoning summary
+- `none` — hide reasoning summaries entirely
 
 ### CLI Startup Flags
 
@@ -924,6 +945,23 @@ Two flags help with unattended and privacy-sensitive runs:
 copilot --trust-folder -p "Summarize this repo"   # trust the folder for a one-off prompt-mode session
 copilot --disable-client-telemetry                # turn off client telemetry uploads
 ```
+
+### Saving Folder Access Across Sessions
+
+By default, `/add-dir <path>` grants the agent access to an additional directory for the current session only. Use the `--save` flag to persist the access for future sessions in the same repository:
+
+```
+/add-dir /path/to/data --save
+```
+
+Saved folder grants are listed with `/list-dirs` and can be revoked with `/remove-dir`:
+
+```
+/list-dirs              # view all saved folder grants for this repository
+/remove-dir /path/to/data  # revoke a saved grant
+```
+
+This is useful for monorepos or multi-root workspaces where you regularly work across directories outside the main project root and don't want to re-grant access on every session start.
 
 ### Terminal Appearance and Extension Preloading
 

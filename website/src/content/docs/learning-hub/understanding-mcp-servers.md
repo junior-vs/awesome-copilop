@@ -3,7 +3,7 @@ title: 'Understanding MCP Servers'
 description: 'Learn how Model Context Protocol servers extend GitHub Copilot with access to external tools, databases, and APIs.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-19
 estimatedReadingTime: '8 minutes'
 tags:
   - mcp
@@ -124,6 +124,20 @@ This guided flow is the recommended way to add new MCP servers, especially for s
 
 **deferTools** *(optional)*: When set to `false`, the server's tools are always available even when tool search is enabled. By default, tool search can hide rarely-used MCP tools to reduce context noise; setting `deferTools: false` on a server prevents its tools from being deferred, keeping them permanently in the tool list.
 
+**workspaceIndependent** *(optional)*: When set to `true`, the server's tools are made available across workspaces faster — before the workspace configuration is fully loaded. Use this for local MCP servers that are workspace-agnostic (for example, a system-wide code formatter or a utility server that doesn't depend on project context), so their tools are ready from the first prompt regardless of which repository you open:
+
+```json
+{
+  "servers": {
+    "my-formatter": {
+      "command": "npx",
+      "args": ["-y", "@my-org/formatter-mcp"],
+      "workspaceIndependent": true
+    }
+  }
+}
+```
+
 ### Allowing MCP Server Instructions
 
 By default, Copilot CLI limits which MCP server instructions are injected into the system prompt, to avoid noisy or unexpected instructions from servers you may not have fully reviewed. You can opt in to include instructions from **all** connected MCP servers with the `--allow-all-mcp-server-instructions` flag:
@@ -205,7 +219,7 @@ Pagination support means these RPCs work reliably even when a server exposes a l
 
 Some MCP servers require authentication to connect to protected resources. GitHub Copilot CLI supports several authentication approaches:
 
-- **OAuth**: MCP servers can use the OAuth flow to authenticate with external services. The CLI handles the browser redirect and token storage automatically. This also works when running in ACP (Agent Coordination Protocol) mode.
+- **OAuth**: MCP servers can use the OAuth flow to authenticate with external services. The CLI handles the browser redirect and token storage automatically. This also works when running in ACP (Agent Coordination Protocol) mode. If your OAuth server requires a non-standard callback path, set `auth.redirectPath` in the server configuration to override the default redirect URL path.
 - **`client_credentials` grant type**: For fully headless environments where no browser is available and no user interaction is possible (such as server-to-server automation or CI pipelines), MCP servers can authenticate using the OAuth `client_credentials` grant type. This enables machine-to-machine authentication without any browser redirect or device code prompt.
 - **Device code flow (RFC 8628)**: When the CLI runs in a **headless or CI environment** where a browser redirect is not possible, it automatically falls back to the device code flow. You'll see a URL and a code to enter on another device to complete authentication.
 - **`oauthScopes`**: For remote MCP servers, set `oauthScopes` to request specific OAuth scopes. You don't need to also set an `oauthClientId`.
