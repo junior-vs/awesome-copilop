@@ -4,7 +4,7 @@
 
 ## Stack
 - Java 21 (`--release 21`, no preview features); modules compiled with Java 25 are listed here: `<modules or none>`.
-- Framework: `<Quarkus | Spring Boot | Spring Batch>`, build with `<Maven | Gradle>`.
+- Framework: `<Quarkus | Spring Boot | Spring Batch 5 or 6 (the APIs differ)>`, build with `<Maven | Gradle>`.
 - Tests: JUnit 5, Mockito 5, `<AssertJ | JUnit assertions>`, Testcontainers for adapters.
 - Packages: `<root.package>` with `domain` (pure rules), `application` (use cases), `infrastructure` (adapters, persistence), `web` (resources/controllers).
 
