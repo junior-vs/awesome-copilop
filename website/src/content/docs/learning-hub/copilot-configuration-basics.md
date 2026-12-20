@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-20
 estimatedReadingTime: '10 minutes'
 tags:
   - configuration
@@ -195,6 +195,8 @@ When you work inside `packages/api/`, Copilot loads configuration from `packages
 ### Personal Skills Directory
 
 In addition to repository-level skills, GitHub Copilot CLI supports **personal skills directories** at `~/.copilot/skills/` and `~/.agents/skills/`. Skills you place in either location are discovered automatically across all your projects, making them ideal for personal workflows and reusable utilities that are not project-specific.
+
+Additionally, skills and MCP servers can be loaded from a **project-local `.copilot/` directory** in trusted workspaces: place skills in `.copilot/skills/` and MCP server configuration in `.copilot/mcp-config.json`. This provides a lightweight alternative to `.github/` for configurations you don't want to commit to the repository's shared `.github/` folder.
 
 ```
 ~/.agents/
@@ -431,6 +433,8 @@ CLI settings use **camelCase** naming. Key settings added in recent releases:
 | `stayInAutopilot` | Keep the CLI in autopilot mode after an autopilot task completes, instead of returning to interactive mode |
 | `defaultMode` | Startup mode for new interactive sessions (e.g., `interactive`, `autopilot`, `plan`) |
 | `defaultPermissionMode` | Default approval behaviour for new interactive sessions, independent from `defaultMode` |
+| `reasoningSummary` | Controls how reasoning summaries are shown: `auto`, `concise`, `detailed`, or `none` |
+| `voice.language` | Language for voice dictation (overrides automatic language detection) |
 
 > **Note**: Older snake_case names (e.g., `include_gitignored`, `auto_updates_channel`) are still accepted for backward compatibility, but camelCase is now the preferred format.
 
@@ -681,7 +685,7 @@ Use `/diagnose` when a session is behaving unexpectedly — it inspects session 
 
 **Inline image rendering**: The CLI can display images inline in the terminal when your terminal supports it. If an MCP tool, agent, or attachment returns an image, it is rendered directly in the conversation timeline rather than shown as a file path or URL. This works in terminals with image protocol support (such as iTerm2, Kitty, Wezterm, and tmux with appropriate configuration).
 
-**Voice dictation**: Press **Ctrl+Space** to toggle voice dictation on or off, letting you speak a prompt instead of typing it.
+**Voice dictation**: Press **Ctrl+Space** to toggle voice dictation on or off, letting you speak a prompt instead of typing it. Set `voice.language` in your settings to tell voice dictation which language to expect instead of relying on automatic detection (for example, `"voice.language": "fr-FR"`).
 
 The `/ask` command lets you ask a quick question without affecting your conversation history. The current session context is preserved, so you can use it for one-off lookups without derailing an ongoing task. Responses are rendered as full markdown, including tables and formatted links:
 
@@ -948,6 +952,10 @@ Set `showTimelineTimestamps` in `/settings` to show start times, end times, and 
 ### Sandbox Session Control
 
 `/sandbox` can keep sandboxing enabled for the current session only, without changing your global setting. Sandboxed commands can use `HTTPS_PROXY` and `HTTP_PROXY` for host-rule traffic when no sandbox proxy is configured, and sandboxed git on github.com can use a `GITHUB_TOKEN` supplied through `credentials.envVars`. When sandboxed commands inherit your host proxy settings, `NO_PROXY` and `ALL_PROXY` are honored too.
+
+### Persistent Directory Access
+
+Use `/add-dir <dir> --save` to grant file access to an additional directory and have that permission remembered for future sessions in the same repository. Without `--save`, access is granted only for the current session. Use `/list-dirs` to see which directories are currently allowed, and `/remove-dir <dir>` to revoke previously saved access.
 
 ### Environment Variables for Spawned Processes
 
