@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-21
 estimatedReadingTime: '10 minutes'
 tags:
   - configuration
@@ -191,6 +191,24 @@ my-monorepo/
 ```
 
 When you work inside `packages/api/`, Copilot loads configuration from `packages/api/.github/`, then `packages/.github/` (if it exists), then the root `.github/`. This layered discovery ensures the right context is active no matter where in the repository you're working.
+
+### Workspace Skills via `.copilot/skills/`
+
+In trusted workspaces, GitHub Copilot CLI also loads skills from a `.copilot/skills/` folder at the project root. This provides an alternative to `.github/skills/` for teams that prefer to keep Copilot-specific tooling separate from GitHub's `.github/` convention, or for projects hosted on non-GitHub platforms.
+
+```
+my-project/
+├── .copilot/
+│   └── skills/
+│       └── generate-tests/
+│           └── SKILL.md     ← loaded for sessions in this workspace
+└── .github/
+    └── skills/
+        └── code-review/
+            └── SKILL.md     ← also loaded (both paths are discovered)
+```
+
+Both `.copilot/skills/` and `.github/skills/` are discovered together; you can use either or both. MCP servers can similarly be placed in `.copilot/mcp-config.json` as an alternative to `.mcp.json` or `.github/mcp.json`.
 
 ### Personal Skills Directory
 
@@ -431,6 +449,7 @@ CLI settings use **camelCase** naming. Key settings added in recent releases:
 | `stayInAutopilot` | Keep the CLI in autopilot mode after an autopilot task completes, instead of returning to interactive mode |
 | `defaultMode` | Startup mode for new interactive sessions (e.g., `interactive`, `autopilot`, `plan`) |
 | `defaultPermissionMode` | Default approval behaviour for new interactive sessions, independent from `defaultMode` |
+| `reasoningSummary` | Controls reasoning summary verbosity for extended-thinking models: `automatic` (default), `concise`, `detailed`, or `none` to suppress summaries |
 
 > **Note**: Older snake_case names (e.g., `include_gitignored`, `auto_updates_channel`) are still accepted for backward compatibility, but camelCase is now the preferred format.
 
@@ -730,6 +749,20 @@ The `/compact` command summarizes the conversation history to free up context wi
 > **Note**: Skills remain loaded and effective after `/compact`. You do not need to re-invoke them after compacting.
 
 > **ACP sessions**: The `/compact`, `/context`, `/usage`, and `/env` commands are available in ACP (Agent Coordination Protocol) sessions, allowing remote ACP clients to surface session details and manage context from within their own automated workflows.
+
+The `/add-dir` command grants the agent access to a directory beyond the current workspace. Using `--save` persists the grant across sessions in the same repository, so you don't need to re-approve it every time:
+
+```
+/add-dir /path/to/shared-libs --save    # grant access and save for future sessions
+/add-dir /path/to/data                  # grant access for this session only
+```
+
+Saved directory grants are associated with the repository. Use `/list-dirs` to see all currently allowed directories, and `/remove-dir` to revoke a saved grant:
+
+```
+/list-dirs                              # show all allowed directories
+/remove-dir /path/to/shared-libs        # revoke a saved directory grant
+```
 
 The `/statusline` command (with `/footer` as an alias) lets you control which items appear in the terminal status bar. You can show or hide individual indicators like the working directory, current branch, effort level, context window usage, quota, and **active account username**. The **changes** toggle shows a running count of added/removed lines for the session — useful when tracking the scope of an ongoing edit. There is also an opt-in **CI check status** indicator that shows the passing/running/failing state of CI checks for the current branch — enable it from the `/statusline` menu:
 
