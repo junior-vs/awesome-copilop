@@ -3,7 +3,7 @@ title: 'Creating Effective Skills'
 description: 'Master the art of writing reusable, shareable skill folders that deliver consistent results across your team.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-12
+lastUpdated: 2026-12-22
 estimatedReadingTime: '9 minutes'
 tags:
   - skills
@@ -396,7 +396,7 @@ A: Yes! Skills are folders, not single files. You can bundle reference documents
 
 **Q: How do I share skills with my team?**
 
-A: Store skill folders in your repository's `.github/skills/` directory. They're automatically available to all team members with Copilot access when working in that repository.
+A: Store skill folders in your repository's `.github/skills/` directory. They're automatically available to all team members with Copilot access when working in that repository. For personal (non-committed) skills, use `~/.copilot/skills/` or `~/.agents/skills/` for skills you want available across all projects. You can also place skills in `.copilot/skills/` at the workspace root (add to `.gitignore`) for local project-specific skills that you don't want to commit to version control.
 
 **Q: Can I invoke multiple skills in one message?**
 

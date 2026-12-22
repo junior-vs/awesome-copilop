@@ -3,7 +3,7 @@ title: 'Building Custom Agents'
 description: 'Learn how to create specialized GitHub Copilot agents with custom personas, tool integrations, and domain expertise.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-22
 estimatedReadingTime: '10 minutes'
 tags:
   - agents
@@ -267,8 +267,8 @@ The agent can then query your database, analyze query plans, and suggest optimiz
 
 | Scenario | Recommended Model |
 |----------|-------------------|
-| Most demanding reasoning, security review | Claude Sonnet 5 |
-| Complex reasoning, analysis | Claude Sonnet 4 |
+| Most demanding reasoning, security review | Claude Opus 5.6 or Claude Sonnet 5.6 |
+| Complex reasoning, analysis | Claude Sonnet 5 or Claude Sonnet 4 |
 | Code generation, tool-driven agentic work | GPT-5.6 |
 | Code generation, refactoring | GPT-4.1 |
 | Code-specialized tasks, large context | kimi-k2.7-code, kimi-k3 |
