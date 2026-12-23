@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-23
 estimatedReadingTime: '10 minutes'
 tags:
   - configuration
@@ -206,6 +206,15 @@ In addition to repository-level skills, GitHub Copilot CLI supports **personal s
 ```
 
 The `~/.agents/skills/` path aligns with the VS Code GitHub Copilot for Azure extension's default skill discovery path, while `~/.copilot/skills/` matches the Copilot CLI configuration directory. Both are supported for personal skills.
+
+**Workspace-level skills from `.copilot/`**: In trusted workspaces, Copilot CLI also loads skills from `.copilot/skills/` and MCP server configuration from `.copilot/mcp-config.json` at the project root. This provides a `.copilot/` alternative to the standard `.github/skills/` and `.mcp.json` locations — useful when you need project-specific configuration that you want to keep separate from `.github/`.
+
+| Path | Scope |
+|------|-------|
+| `.github/skills/` | Repository-wide (version-controlled, team-shared) |
+| `.copilot/skills/` | Workspace-level (trusted workspaces only) |
+| `~/.copilot/skills/` | User-level (all projects on this machine) |
+| `~/.agents/skills/` | User-level (Azure extension compatible) |
 
 ### Pinning Model and Effort via `.github/copilot/settings.json`
 
@@ -421,6 +430,7 @@ CLI settings use **camelCase** naming. Key settings added in recent releases:
 |---------|-------------|
 | `includeCoAuthoredBy` | Include Co-authored-by trailer in commits |
 | `effortLevel` | Default reasoning effort level (`low`, `medium`, `high`) |
+| `reasoningSummary` | Reasoning summary verbosity for thinking models: `automatic`, `concise`, `detailed`, or `none` |
 | `autoUpdatesChannel` | Update channel (`stable`, `preview`) |
 | `statusLine` | Show status line in the terminal UI |
 | `include_gitignored` | Include gitignored files in `@` file search |
@@ -455,7 +465,7 @@ The model picker opens in a **full-screen view** with inline reasoning effort ad
 
 **Auto mode and server-side model routing**: When you select **Auto** as your model, the CLI uses server-side model routing for real-time model selection. Instead of locking in a single model at session start, Auto mode evaluates each request and routes it to the most appropriate model dynamically. This means straightforward questions can be handled by a faster model while complex reasoning tasks are automatically escalated — without you needing to switch models manually.
 
-**Model family aliases**: Instead of typing a full model name, you can use short family aliases in the model setting: `opus`, `sonnet`, `haiku` (Anthropic), and `gpt`, `gemini` (Google/OpenAI). The CLI resolves the alias to the latest available model in that family. This is especially useful in scripts or configuration files where you want to track the best model in a family without hardcoding a version string. Current models include **Claude Opus 5** and **Claude Fable 5.1** (Anthropic), **Grok 4.5** and **Grok 4.6** (xAI, with `xhigh` reasoning effort support), **Gemini 3.7 Flash** (Google), and **GPT-6 Astra** (OpenAI). The model picker also periodically retires older models no longer worth recommending, so don't be surprised if a model you previously pinned disappears from the list — check [Compatibility and Migration Notes](#compatibility-and-migration-notes) if that happens.
+**Model family aliases**: Instead of typing a full model name, you can use short family aliases in the model setting: `opus`, `sonnet`, `haiku` (Anthropic), and `gpt`, `gemini` (Google/OpenAI). The CLI resolves the alias to the latest available model in that family. This is especially useful in scripts or configuration files where you want to track the best model in a family without hardcoding a version string. Current models include **Claude Opus 5** and **Claude Fable 5.1** (Anthropic), **Grok 4.5** and **Grok 4.6** (xAI, with `xhigh` reasoning effort support), **Gemini 3.7 Flash** (Google), and **GPT-6 Astra** and **GPT-6.3 Astra** (OpenAI). The model picker also periodically retires older models no longer worth recommending, so don't be surprised if a model you previously pinned disappears from the list — check [Compatibility and Migration Notes](#compatibility-and-migration-notes) if that happens.
 
 **Model fallback lists**: Custom agents can set `model` to a list of several models instead of a single name. Copilot tries each one in order until it finds one available to your account — useful when your preferred model is temporarily rate-limited or not enrolled. Pair this with `model-policy: required` to keep the agent restricted to that list even if you try to switch models mid-session. See [Building Custom Agents](../building-custom-agents/) for the frontmatter syntax.
 
@@ -576,6 +586,16 @@ The `/cd` command changes the working directory for the current session. The wor
 ```
 
 This is useful when you have multiple backgrounded sessions each focused on a different project directory.
+
+**Saving directory access across sessions**: Use `/add-dir <dir> --save` to grant the agent file access to an additional directory and remember that grant across future sessions in the same repository. Without `--save`, access is granted only for the current session. To review what directories have been saved, run `/list-dirs`. To revoke saved access, run `/remove-dir <dir>`:
+
+```
+/add-dir ~/shared/libs --save     # grant access and remember for future sessions
+/list-dirs                         # see all allowed directories
+/remove-dir ~/shared/libs          # revoke saved access
+```
+
+This is useful for projects that regularly need access to shared libraries, design assets, or configuration directories that live outside the repository root.
 
 The `/worktree` command (also aliased `/move`) creates a new git worktree and switches into it, moving any uncommitted changes along. This lets you start working on a parallel branch without leaving your current terminal session:
 
