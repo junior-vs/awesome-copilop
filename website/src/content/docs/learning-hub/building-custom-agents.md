@@ -267,8 +267,8 @@ The agent can then query your database, analyze query plans, and suggest optimiz
 
 | Scenario | Recommended Model |
 |----------|-------------------|
-| Most demanding reasoning, security review | Claude Sonnet 5 |
-| Complex reasoning, analysis | Claude Sonnet 4 |
+| Most demanding reasoning, security review | Claude Opus 5.6 |
+| Complex reasoning, analysis | Claude Sonnet 5.6 |
 | Code generation, tool-driven agentic work | GPT-5.6 |
 | Code generation, refactoring | GPT-4.1 |
 | Code-specialized tasks, large context | kimi-k2.7-code, kimi-k3 |

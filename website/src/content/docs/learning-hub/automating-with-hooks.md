@@ -658,6 +658,7 @@ This section collects behavior changes from past releases that may explain histo
 
 - **The `matcher` field bug fixes**: Before **v1.0.36**, `matcher` was silently ignored entirely, so hooks fired for all tool calls regardless of the regex. In **v1.0.63**, a follow-up bug affecting `postToolUse` matchers with pipe-separated patterns (e.g., `"matcher": "Edit|Write"`) was fixed; before that release, those matchers were silently dropped. If a hook using `matcher` doesn't fire selectively as expected, check the CLI version before troubleshooting the hook configuration.
 - **`postToolUse` used to also fire on tool failures.** Before **v1.0.15**, it fired for both successful and failed tool calls. It now only fires on success; failures are reported to the dedicated `postToolUseFailure` event. Migrate any failure-handling logic in a `postToolUse` hook to `postToolUseFailure`.
+- **`disableAllHooks` now disables user, repository, and plugin hooks.** In earlier releases, `disableAllHooks` set in user settings only disabled user-level and repository hooks; plugin hooks continued to run. It now disables all hook sources. Note that enterprise-managed **policy hooks** (machine-wide hooks installed by IT administrators) cannot be disabled by this setting.
 
 ## Common Questions
 
